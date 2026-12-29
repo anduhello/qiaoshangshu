@@ -264,7 +264,7 @@
         <div class="meta" id="traceMeta">已留 0 处</div>
       </div>
       <div class="chrome bottom"><div class="menu">
-        <button id="mPrev"><b>‹</b>上一页</button><button id="mList"><b>☰</b>痕迹</button>
+        <button id="mPrev"><b>‹</b>上一页</button><button id="mToc"><b>☰</b>目录</button><button id="mList"><b>✎</b>痕迹</button>
         <button id="mLetter"><b>✉</b>扉页信</button>
         <button id="mSet"><b>⚙</b>设置</button>
         <button id="mReturn"><b>↩</b>寄回</button><button id="mNext"><b>›</b>下一页</button>
@@ -308,6 +308,12 @@
           <button class="cancel" data-close-sheet>关闭</button>
           <button class="save" id="viewEdit">编辑</button>
         </div>
+      </div>
+      <!-- 目录 -->
+      <div class="sheet" id="tocSheet">
+        <h3>目录</h3>
+        <div id="tocBody" style="margin-top:8px;max-height:55vh;overflow-y:auto"></div>
+        <button class="btn ghost" data-close-sheet>关闭</button>
       </div>
       <!-- 痕迹列表 -->
       <div class="sheet" id="listSheet">
@@ -361,7 +367,7 @@
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let traces=0,annos=[],annoSeq=0,viewingId=null,editingId=null,anim='slide',defStyle='mk-red',fontSize=19,curPage=87,totalPages=272;let importedFile=null,pdfDoc=null,epubChapters=[],bookKind='sample',rectMarks=[],pdfHalf=0,pdfLandscape=false;
+let traces=0,annos=[],annoSeq=0,viewingId=null,editingId=null,anim='slide',defStyle='mk-red',fontSize=19,curPage=87,totalPages=272;let importedFile=null,pdfDoc=null,epubChapters=[],epubTitles=[],bookKind='sample',rectMarks=[],pdfHalf=0,pdfLandscape=false;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2300)}
 function go(n){$$('.screen').forEach((s,i)=>s.classList.toggle('on',i===n-1));window.scrollTo(0,0)}
 $$('.chips[data-group]').forEach(g=>g.addEventListener('click',e=>{
@@ -498,7 +504,7 @@ async function loadImportedBook(){
       const opf=await zip.file(opfPath).async('text');
       const items={};[...opf.matchAll(/<item[^>]+id="([^"]+)"[^>]+href="([^"]+)"/g)].forEach(m=>items[m[1]]=m[2]);
       const spine=[...opf.matchAll(/<itemref[^>]+idref="([^"]+)"/g)].map(m=>items[m[1]]).filter(Boolean);
-      epubChapters=[];
+      epubChapters=[];epubTitles=[];
       for(const href of spine){
         const file=zip.file(base+decodeURIComponent(href))||zip.file(decodeURIComponent(href));
         if(!file)continue;
@@ -511,7 +517,7 @@ async function loadImportedBook(){
             zip.file(decodeURIComponent(src.replace(/^(\.\.\/)+/,'')));
           if(imgFile){const blob=await imgFile.async('blob');img.src=URL.createObjectURL(blob)}
         }
-        epubChapters.push(doc.body.innerHTML);
+        epubChapters.push(doc.body.innerHTML);epubTitles.push((doc.querySelector('h1,h2,h3')||{}).textContent?.trim()||('第 '+(epubChapters.length)+' 章'));
       }
       if(!epubChapters.length)throw new Error('no chapters');
       totalPages=epubChapters.length;curPage=1;
@@ -721,6 +727,33 @@ $('#viewEdit').onclick=()=>{const a=annos.find(x=>x.id===viewingId);if(!a)return
   openAnno()};
 $('#mPrev').onclick=()=>turnPage(-1);
 $('#mNext').onclick=()=>turnPage(1);
+async function openToc(){
+  const body=$('#tocBody');let items=[];
+  if(bookKind==='pdf'&&pdfDoc){
+    try{const outline=await pdfDoc.getOutline();
+      if(outline&&outline.length){
+        for(const o of outline){
+          let pg=null;
+          try{const dest=typeof o.dest==='string'?await pdfDoc.getDestination(o.dest):o.dest;
+            if(dest)pg=(await pdfDoc.getPageIndex(dest[0]))+1}catch(_){}
+          items.push({title:o.title,page:pg||1})}
+      }}catch(_){}
+    if(!items.length)for(let i=1;i<=totalPages;i++)items.push({title:'第 '+i+' 页',page:i});
+  }else if(bookKind==='epub'){
+    items=epubTitles.map((t,i)=>({title:t,page:i+1}));
+  }else{
+    items=[{title:'第一章 · 出发',page:1},{title:'第二章 · 车站',page:38},
+           {title:'第三章 · 雨',page:87},{title:'第四章 · 桥',page:150},
+           {title:'第五章 · 寄回',page:220}];
+  }
+  body.innerHTML=items.map(it=>
+    '<div onclick="jumpToPage('+it.page+')" style="cursor:pointer;padding:13px 4px;border-bottom:1px solid #eadfc9;font-size:15px;display:flex;justify-content:space-between;'+
+    (it.page===curPage?'color:var(--accent);font-weight:600':'')+'"><span>'+it.title+'</span><span style="color:#a08b6d">'+it.page+'</span></div>').join('');
+  openSheet('#tocSheet')}
+function jumpToPage(pg){closeSheets();curPage=Math.min(totalPages,Math.max(1,pg));pdfHalf=0;
+  if(bookKind==='pdf')renderPdfPage();else if(bookKind==='epub')renderEpubChapter();else updatePageno();
+  page.scrollTop=0}
+$('#mToc').onclick=openToc;
 $('#mList').onclick=()=>{$('#listBody').innerHTML=annos.length?annos.map(a=>
   '<div onclick="jumpToAnno('+a.id+')" style="cursor:pointer;padding:14px 4px;border-bottom:1px solid #eadfc9;font-size:15px">第 '+a.page+' 页 · '+(a.text?a.text.slice(0,18)+'…':'一处痕迹')+'<span style="float:right;color:#a08b6d">去这一页 ›</span></div>').join('')
   :'<p class="desc">还没有痕迹。长按一段文字试试。</p>';openSheet('#listSheet')};
