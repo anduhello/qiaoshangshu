@@ -230,12 +230,15 @@
       <textarea id="why">听说它写的是替人写信的代笔人，想看看别人怎么把说不出口的话写下来。</textarea>
       <button class="btn" id="sealBtn" disabled style="opacity:.45">先上传一本能打开的书</button>
       <button class="btn ghost" id="sampleBtn">没有文件？用样例书体验</button>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#6d675c;margin-top:14px;line-height:1.6">
+        <input type="checkbox" id="demoOwn" style="margin-top:3px">
+        <span>单人体验模式：把我上传的书当作朋友寄来的（只为测试批注；正式玩法里你读的是对方的书，自己寄出的读不到）</span></label>
     </div>
     <div class="envelope hidden" id="env">
       <span class="seal">已 封 存</span><div class="wax">寄</div>
       <p class="desc" id="envText">你的书已封存。<br>等朋友也选好，两封信同时拆开……</p>
       <div class="bookrow hidden" id="revealBooks">
-        <div class="book"><div class="cover" style="background:#7d8c5c">山茶<br>文具店</div><small>你寄出的<br>朋友来读</small></div>
+        <div class="book"><div class="cover" id="myCover" style="background:#7d8c5c">山茶<br>文具店</div><small>你寄出的<br>朋友来读</small></div>
         <div class="book"><div class="cover" style="background:#b03a2e">夜晚的<br>潜水艇</div><small>朋友寄来的<br>你来读 · 14 天</small></div>
       </div>
       <button class="btn hidden" id="to3">开始阅读</button>
@@ -457,9 +460,15 @@ async function extractMeta(f){const m={};
   return m}
 $('#sealBtn').onclick=()=>{$('#pickCard').classList.add('hidden');$('#env').classList.remove('hidden');
   setTimeout(()=>$('#envText').innerHTML='朋友也选好了。<br>两封信同时拆开——',1400);
-  setTimeout(()=>{$('#env').classList.add('open');$('#revealBooks').classList.remove('hidden');
+  setTimeout(()=>{$('#env').classList.add('open');
+    const myTitle=($('#title').value||'我的书').trim();
+    $('#myCover').innerHTML=myTitle.slice(0,8);
+    $('#revealBooks').classList.remove('hidden');
     $('#to3').classList.remove('hidden');toast('拆封成功 · 桥建起来了')},2400)};
-$('#to3').onclick=async()=>{go(3);await loadImportedBook();
+$('#to3').onclick=async()=>{go(3);
+  if($('#demoOwn').checked)await loadImportedBook();
+  else{document.querySelector('.chrome .ttl').textContent='《夜晚的潜水艇》· 朋友寄来的';
+    toast('你读的是朋友寄来的书 · 你寄出的那本由朋友在读')}
   reader.classList.add('show-chrome');
   setTimeout(()=>toast('左右滑动或点按两侧翻页 · 点中央收起菜单'),400);
   setTimeout(()=>reader.classList.remove('show-chrome'),4200)};
