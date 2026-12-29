@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>回寄 · 页边批注小样</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e2d4; color:#3a3226; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0 8px 0 0; letter-spacing:.2em; }
+  .seal { background:#a63d2f; color:#fff7ea; border-radius:4px; padding:3px 9px; font-size:13px; letter-spacing:.15em; }
+  .tools { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  button { border:1px solid #c9bda3; background:#fbf7ec; color:#3a3226; border-radius:999px;
+           padding:8px 16px; font-size:15px; cursor:pointer; }
+  button.on { background:#3a3226; color:#fbf7ec; border-color:#3a3226; }
+  main { display:flex; gap:14px; padding:0 16px 18px; align-items:stretch; }
+  .page-wrap { position:relative; flex:1 1 auto; min-width:0; }
+  .page { background:#fdfaf2; border-radius:6px; box-shadow:0 6px 24px rgba(80,64,40,.18);
+          padding:44px 52px 60px; min-height:72vh; }
+  .page h2 { font-size:20px; letter-spacing:.3em; margin:0 0 26px; font-weight:600; }
+  .page p { font-size:19px; line-height:2.05; margin:0 0 1.2em; text-indent:2em; }
+  .pageno { text-align:center; color:#9a8c72; font-size:14px; margin-top:34px; letter-spacing:.3em; }
+  canvas#ink { position:absolute; inset:0; width:100%; height:100%; touch-action:none; border-radius:6px; }
+  aside { flex:0 0 300px; display:flex; flex-direction:column; gap:12px; }
+  aside h3 { margin:4px 2px 0; font-size:15px; letter-spacing:.25em; color:#7a6c52; }
+  .note { background:#fff3b8; border-radius:3px; padding:14px 16px; font-size:16px; line-height:1.7;
+          box-shadow:0 4px 12px rgba(80,64,40,.15); transform:rotate(-1deg); }
+  .note:nth-child(odd){ transform:rotate(1.2deg); background:#ffe3ec; }
+  .note small { display:block; color:#9a8c72; margin-top:6px; font-size:12px; }
+  textarea { width:100%; border:1px dashed #c9bda3; border-radius:8px; background:#fbf7ec;
+             padding:12px; font-size:16px; min-height:84px; resize:vertical; font-family:inherit; }
+  .hint { padding:0 16px 16px; color:#7a6c52; font-size:14px; line-height:1.8; }
+  @media (max-width:820px){
+    main{ flex-direction:column; }
+    aside{ flex:1 1 auto; }
+    .page{ padding:30px 24px 44px; min-height:56vh; }
+    .page p{ font-size:17px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>回 寄</h1>
+  <span class="seal">批注封存中</span>
+  <span id="count" style="font-size:14px;color:#7a6c52">已留下 0 处痕迹</span>
+  <div class="tools">
+    <button id="t-pen" class="on">✎ 批注笔</button>
+    <button id="t-hl">▬ 荧光笔</button>
+    <button id="t-erase">⌫ 橡皮</button>
+    <button id="t-undo">↩ 撤销</button>
+    <button id="t-clear">清空</button>
+  </div>
+</header>
+<main>
+  <div class="page-wrap" id="wrap">
+    <div class="page">
+      <h2>第 三 章 · 雨</h2>
+      <p>雨是从后半夜开始下的。她站在站台边上，看列车把一整片灯火推向远处，忽然想起那本书还压在行李箱的最底层，书脊朝着她，像一句没有说出口的话。</p>
+      <p>“你读到哪里了？”朋友在消息里问。她没有立刻回答，只是把车票夹进书页，夹在她停下的那一行旁边。有些进度不必汇报，有些话要留到寄回的那一天。</p>
+      <p>她想，等这本书回到朋友手里，朋友会先翻到这一页，看见她在页边画的那把小伞，然后笑出声来。</p>
+      <div class="pageno">— 87 —</div>
+    </div>
+    <canvas id="ink"></canvas>
+  </div>
+  <aside>
+    <h3>页 边 批 注</h3>
+    <div id="notes"></div>
+    <textarea id="draft" placeholder="在页边写一句……（也可以直接用笔在书页上圈画）"></textarea>
+    <button id="add" style="align-self:flex-start">贴上便利贴</button>
+  </aside>
+</main>
+<p class="hint">小样说明：用笔（或手指/鼠标）直接在书页上圈画、划线、写字；荧光笔是半透明宽笔；右侧便利贴是页边批注。正式版里这些痕迹全部封存，对方只能看到数量，寄回那天才揭晓。</p>
+<script>
+  const wrap = document.getElementById('wrap');
+  const cv = document.getElementById('ink');
+  const ctx = cv.getContext('2d');
+  const countEl = document.getElementById('count');
+  let tool = 'pen', strokes = [], current = null, noteCount = 0;
+
+  function resize(){
+    const r = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const keep = strokes;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    redraw(keep);
+  }
+  function styleFor(s){
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (s.tool === 'hl'){ ctx.strokeStyle = 'rgba(255,214,64,.45)'; ctx.lineWidth = 18; ctx.globalCompositeOperation='multiply'; }
+    else if (s.tool === 'erase'){ ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 26; ctx.globalCompositeOperation='destination-out'; }
+    else { ctx.strokeStyle = '#b03a2e'; ctx.lineWidth = 2.4; ctx.globalCompositeOperation='source-over'; }
+  }
+  function drawStroke(s){
+    if (s.pts.length < 2) return;
+    styleFor(s); ctx.beginPath();
+    ctx.moveTo(s.pts[0].x, s.pts[0].y);
+    for (const p of s.pts.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.stroke(); ctx.globalCompositeOperation='source-over';
+  }
+  function redraw(list){
+    const r = wrap.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,r.height);
+    list.forEach(drawStroke);
+    updateCount();
+  }
+  function updateCount(){
+    countEl.textContent = '已留下 ' + (strokes.length + noteCount) + ' 处痕迹';
+  }
+  function pos(e){
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || .5 };
+  }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    current = { tool, pts:[pos(e)] }; strokes.push(current);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!current) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events) current.pts.push(pos(ev));
+    redraw(strokes);
+  });
+  const end = () => { current = null; updateCount(); };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+
+  function setTool(t, id){
+    tool = t;
+    document.querySelectorAll('.tools button').forEach(b => b.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+  }
+  document.getElementById('t-pen').onclick = () => setTool('pen','t-pen');
+  document.getElementById('t-hl').onclick = () => setTool('hl','t-hl');
+  document.getElementById('t-erase').onclick = () => setTool('erase','t-erase');
+  document.getElementById('t-undo').onclick = () => { strokes.pop(); redraw(strokes); };
+  document.getElementById('t-clear').onclick = () => { strokes = []; redraw(strokes); };
+
+  document.getElementById('add').onclick = () => {
+    const ta = document.getElementById('draft');
+    const text = ta.value.trim(); if (!text) return;
+    const div = document.createElement('div');
+    div.className = 'note';
+    div.textContent = text;
+    const small = document.createElement('small');
+    small.textContent = '第 87 页 · 已封存';
+    div.appendChild(small);
+    document.getElementById('notes').appendChild(div);
+    ta.value = ''; noteCount++; updateCount();
+  };
+
+  window.addEventListener('resize', resize);
+  resize();
+</script>
+</body>
+</html>
