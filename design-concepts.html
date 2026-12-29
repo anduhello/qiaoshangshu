@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桥上书 · 封存/拆封交互方案</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9dfd2;font-family:"PingFang SC",sans-serif;color:#33302a;padding:28px 16px 60px}
+h1{text-align:center;font-family:"Songti SC",serif;letter-spacing:.3em;color:#b03a2e;margin-bottom:8px}
+.sub{text-align:center;color:#6d675c;font-size:14px;margin-bottom:30px}
+.concept{max-width:430px;margin:0 auto 44px}
+.concept h2{font-size:19px;margin-bottom:6px}
+.concept p{font-size:14px;color:#6d675c;line-height:1.7;margin-bottom:14px}
+.phone{background:#f6efe3;border-radius:36px;padding:26px 20px 30px;box-shadow:0 18px 44px rgba(80,64,40,.22);min-height:560px;position:relative;overflow:hidden}
+.brand{color:#b03a2e;letter-spacing:.5em;font-weight:600;margin-bottom:22px}
+.btn{display:block;width:100%;border:none;background:#d63c36;color:#fff;font-size:17px;padding:16px;border-radius:99px;cursor:pointer;box-shadow:0 10px 22px rgba(214,60,54,.35);margin-top:22px}
+.btn:active{transform:scale(.98)}
+.hint{text-align:center;color:#6d675c;font-size:14px;line-height:1.8;margin-top:16px}
+.cover{width:128px;height:182px;border-radius:6px 14px 14px 6px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Songti SC",serif;font-size:21px;line-height:1.7;position:relative;box-shadow:0 14px 28px rgba(80,64,40,.3);padding:14px}
+.cover::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:rgba(0,0,0,.18);border-radius:6px 0 0 6px}
+.cover::after{content:'';position:absolute;right:16px;bottom:0;width:20px;height:52px;background:#f2b33d;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.green{background:linear-gradient(150deg,#8fae6b,#5f7f45)}
+.red{background:linear-gradient(150deg,#e0655a,#b03a2e)}
+/* A 信封 */
+.envwrap{display:flex;justify-content:center;gap:26px;margin-top:60px}
+.envelope{width:150px;height:210px;background:#fff8ea;border-radius:10px;position:relative;box-shadow:0 14px 30px rgba(80,64,40,.2);overflow:hidden}
+.envelope .flap{position:absolute;inset:0 0 auto 0;height:86px;background:#f3e3c2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:3}
+.envelope .wax{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0655a,#a02c24);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Songti SC",serif;z-index:4;transition:all .5s;box-shadow:0 6px 14px rgba(160,44,36,.4)}
+.envelope .bookin{position:absolute;left:50%;bottom:14px;transform:translate(-50%,120%);transition:transform .9s .35s;z-index:2}
+.envelope .bookin .cover{width:104px;height:148px;font-size:17px}
+.open .flap{transform:rotateX(180deg)}
+.open .wax{opacity:0;transform:translateX(-50%) scale(1.6)}
+.open .bookin{transform:translate(-50%,0)}
+.labels{display:flex;justify-content:center;gap:26px;margin-top:16px;font-size:13px;color:#6d675c}
+.labels span{width:150px;text-align:center}
+/* B 桥 */
+.bridge-scene{margin-top:70px;position:relative;height:300px}
+.river{position:absolute;left:-20px;right:-20px;bottom:38px;height:74px;background:linear-gradient(180deg,#a8c8c0,#7fae9f);border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.8}
+.arch{position:absolute;left:8%;right:8%;bottom:86px;height:90px;border-top:10px solid #b08954;border-radius:50% 50% 0 0}
+.arch::after{content:'';position:absolute;left:0;right:0;top:16px;border-top:3px dashed rgba(176,137,84,.55);border-radius:50%}
+.walker{position:absolute;bottom:128px;transition:left 1.6s ease,right 1.6s ease}
+.walker .cover{width:92px;height:132px;font-size:16px}
+#walkL{left:0}#walkR{right:0}
+.met #walkL{left:calc(50% - 104px)}
+.met #walkR{right:calc(50% - 104px)}
+.heart{position:absolute;left:50%;bottom:236px;transform:translateX(-50%) scale(0);font-size:30px;transition:transform .5s 1.4s}
+.met .heart{transform:translateX(-50%) scale(1)}
+/* C 翻牌 */
+.cards{display:flex;justify-content:center;gap:24px;margin-top:56px;perspective:900px}
+.flip{width:150px;height:214px;position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,1.4,.4,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(80,64,40,.25)}
+.back{background:repeating-linear-gradient(45deg,#b03a2e,#b03a2e 14px,#a02c24 14px,#a02c24 28px);color:#f6efe3;font-family:"Songti SC",serif;font-size:34px;letter-spacing:.2em}
+.front{transform:rotateY(180deg);background:#fff8ea;padding:12px}
+.front .cover{width:112px;height:158px;font-size:18px}
+.flipped .flip{transform:rotateY(180deg)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;opacity:0}
+.flipped .confetti i{animation:fall 1.8s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(560px) rotate(540deg)}}
+</style></head><body>
+<h1>桥 上 书</h1>
+<p class="sub">封存 / 拆封两页 · 三个交互方案示意（点按钮看动画，可重播）</p>
+
+<div class="concept">
+<h2>方案 A · 双信封拆封</h2>
+<p>封存时两本书装进两个信封，火漆封口；朋友也选好后，点火漆，两封信同时开封，书从信封里升出来。仪式感最强，最贴「寄」的意象。</p>
+<div class="phone" id="phoneA">
+<div class="brand">桥 上 书</div>
+<div class="envwrap">
+<div class="envelope"><div class="flap"></div><div class="wax">寄</div><div class="bookin"><div class="cover green">山茶<br>文具店</div></div></div>
+<div class="envelope"><div class="flap"></div><div class="wax">寄</div><div class="bookin"><div class="cover red">夜晚的<br>潜水艇</div></div></div>
+</div>
+<div class="labels"><span>你寄出的 · 朋友来读</span><span>朋友寄来的 · 你来读</span></div>
+<p class="hint" id="hintA">你的书已封存。<br>等朋友也选好，两封信同时拆开……</p>
+<button class="btn" onclick="playA(this)">朋友选好了 · 拆封</button>
+</div></div>
+
+<div class="concept">
+<h2>方案 B · 桥上相遇</h2>
+<p>两本书站在桥的两端，封存是各自等在桥头；双方都到齐，两本书沿桥面走向中间相遇，桥就建起来了。最贴「桥上书」这个名字。</p>
+<div class="phone" id="phoneB">
+<div class="brand">桥 上 书</div>
+<div class="bridge-scene">
+<div class="river"></div><div class="arch"></div><div class="heart">❤️</div>
+<div class="walker" id="walkL"><div class="cover green">山茶<br>文具店</div></div>
+<div class="walker" id="walkR"><div class="cover red">夜晚的<br>潜水艇</div></div>
+</div>
+<div class="labels"><span>你寄出的</span><span>朋友寄来的</span></div>
+<p class="hint" id="hintB">你的书在桥头等着。<br>朋友也到了，桥就通了。</p>
+<button class="btn" onclick="playB(this)">朋友到了 · 建桥</button>
+</div></div>
+
+<div class="concept">
+<h2>方案 C · 盲盒翻牌</h2>
+<p>两本书扣着牌面，花纹封底；拆封时同时翻牌揭晓，带一点抽卡的惊喜感，年轻、好玩，但仪式感弱于 A。</p>
+<div class="phone" id="phoneC">
+<div class="brand">桥 上 书</div>
+<div class="confetti" id="confetti"></div>
+<div class="cards">
+<div class="flip"><div class="face back">桥</div><div class="face front"><div class="cover green">山茶<br>文具店</div></div></div>
+<div class="flip"><div class="face back">书</div><div class="face front"><div class="cover red">夜晚的<br>潜水艇</div></div></div>
+</div>
+<div class="labels"><span>你寄出的 · 朋友来读</span><span>朋友寄来的 · 你来读</span></div>
+<p class="hint" id="hintC">两张牌都扣好了。<br>同时翻开，看你们为彼此选了什么。</p>
+<button class="btn" onclick="playC(this)">同时翻牌</button>
+</div></div>
+
+<script>
+function playA(btn){const ph=document.getElementById('phoneA');
+ if(ph.classList.contains('open')){ph.classList.remove('open');
+  document.getElementById('hintA').innerHTML='你的书已封存。<br>等朋友也选好，两封信同时拆开……';
+  btn.textContent='朋友选好了 · 拆封';return}
+ ph.classList.add('open');
+ document.getElementById('hintA').innerHTML='拆开了。朋友为你选的是《夜晚的潜水艇》，<br>14 天，慢慢读。';
+ btn.textContent='开始阅读（再点重播）'}
+function playB(btn){const ph=document.getElementById('phoneB');
+ if(ph.classList.contains('met')){ph.classList.remove('met');
+  document.getElementById('hintB').innerHTML='你的书在桥头等着。<br>朋友也到了，桥就通了。';
+  btn.textContent='朋友到了 · 建桥';return}
+ ph.classList.add('met');
+ document.getElementById('hintB').innerHTML='桥通了。你们在桥中间交换了书，<br>14 天后，再在这里寄回。';
+ btn.textContent='开始阅读（再点重播）'}
+const cf=document.getElementById('confetti');
+const colors=['#d63c36','#f2b33d','#7fae9f','#e0655a','#8fae6b'];
+for(let i=0;i<36;i++){const el=document.createElement('i');
+ el.style.left=Math.random()*100+'%';el.style.background=colors[i%5];
+ el.style.animationDelay=(Math.random()*.5)+'s';cf.appendChild(el)}
+function playC(btn){const ph=document.getElementById('phoneC');
+ if(ph.classList.contains('flipped')){ph.classList.remove('flipped');
+  document.getElementById('hintC').innerHTML='两张牌都扣好了。<br>同时翻开，看你们为彼此选了什么。';
+  btn.textContent='同时翻牌';return}
+ ph.classList.add('flipped');
+ document.getElementById('hintC').innerHTML='翻开了！朋友为你选的是《夜晚的潜水艇》。';
+ btn.textContent='开始阅读（再点重播）'}
+</script></body></html>
