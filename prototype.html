@@ -191,14 +191,94 @@
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
+
+<style id="design-v3">
+/* ===== v3 参考图方向：暖米底/圆角大卡/封面主视觉+书签带/珊瑚红CTA/柔和阴影 ===== */
+:root{--paper:#f7efe3;--card:#fffdf8;--coral:#d63c36;--coral-d:#c9332e;--ribbon:#f2b544;
+  --shadow-lg:0 18px 40px rgba(120,85,45,.18);--shadow-md:0 10px 26px rgba(120,85,45,.15)}
+body{background:#e9d9c3}
+.phone{background:linear-gradient(180deg,#f9f1e4,#f4e9d7);box-shadow:0 0 60px rgba(120,85,45,.3)}
+.pad{padding:28px 20px 48px}
+.brand{color:var(--coral-d)}
+h2{font-size:30px}
+.card{background:var(--card);border-radius:28px;padding:22px;box-shadow:var(--shadow-md);margin-top:18px}
+.btn{background:linear-gradient(180deg,#e0443e,var(--coral));border-radius:999px;padding:17px;
+  box-shadow:0 12px 26px rgba(214,60,54,.35);letter-spacing:.12em;font-weight:600}
+.btn.ghost{background:var(--card);border:none;box-shadow:var(--shadow-md);color:var(--ink)}
+.chip{border:none;box-shadow:0 4px 12px rgba(120,85,45,.12);padding:10px 18px;background:var(--card)}
+.chip.on{background:var(--coral);box-shadow:0 8px 18px rgba(214,60,54,.35)}
+input[type=text],textarea{border:none;border-radius:18px;box-shadow:inset 0 0 0 1.5px #eadfc9,0 4px 12px rgba(120,85,45,.07);padding:15px 17px}
+.linkbox{border:none;border-radius:20px;box-shadow:var(--shadow-md);padding:14px 16px}
+.linkbox button{background:var(--coral);border-radius:999px;padding:9px 18px}
+/* Hero 渐变卡 + 书堆 */
+.hero{border-radius:30px;padding:26px 24px 22px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#f2a65a 0%,#e65c4d 48%,#c93a5e 100%);box-shadow:var(--shadow-lg);margin-top:20px}
+.hero h2{color:#fff;margin:0 0 8px;font-size:28px}
+.hero p{margin:0;line-height:1.75;font-size:14.5px;color:rgba(255,255,255,.92);max-width:78%}
+.hero .stack{position:absolute;right:18px;bottom:16px;width:96px}
+.hero .stack i{display:block;height:17px;border-radius:5px 8px 8px 5px;margin-top:5px;position:relative;
+  box-shadow:inset 4px 0 8px rgba(0,0,0,.2),0 5px 10px rgba(90,40,30,.3)}
+.hero .stack i::after{content:'';position:absolute;right:16px;top:0;width:11px;height:24px;
+  background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+/* 书封面组件：书脊+书签带，图片或色块 */
+.bookcover{position:relative;border-radius:7px 16px 16px 7px;overflow:hidden;aspect-ratio:2/2.9;
+  box-shadow:0 16px 32px rgba(90,60,35,.32),inset 5px 0 12px rgba(0,0,0,.22);
+  display:flex;align-items:center;justify-content:center;text-align:center;color:#fff8ee;
+  font-family:"Songti SC","STSong","SimSun",serif;padding:14px}
+.bookcover::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;z-index:2;
+  background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.18) 55%,rgba(0,0,0,.12))}
+.bookcover::after{content:'';position:absolute;right:15%;bottom:0;width:17px;height:44px;z-index:2;
+  background:linear-gradient(180deg,#f7c65c,var(--ribbon));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);box-shadow:0 3px 6px rgba(90,60,20,.3)}
+.bookcover img,.bookcover canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bookcover .ct{position:relative;z-index:1;font-size:21px;letter-spacing:.24em;line-height:1.8;
+  text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.shelf{display:flex;gap:16px;margin-top:20px}
+.shelf .book{flex:1}
+.book .bt{font-weight:600;font-size:15px;margin-top:13px;color:var(--ink)}
+.book .ba{color:var(--coral-d);font-size:13px;margin-top:3px}
+.book small{color:var(--sub)}
+/* 封存屏封面舞台 */
+.coverstage{background:var(--card);border-radius:30px;box-shadow:var(--shadow-md);
+  padding:26px 22px 20px;margin-top:18px;text-align:center}
+.coverstage .bookcover{width:168px;margin:0 auto}
+.coverstage .bt{font-weight:600;font-size:17px;margin-top:16px}
+.coverstage .ba{color:var(--coral-d);font-size:13.5px;margin-top:4px}
+input[type=file]{width:100%;background:#fbf4e6;border:2px dashed #dec9a3;border-radius:20px;
+  padding:18px 16px;font-size:15px;color:#6d675c}
+.envelope{border-radius:30px;background:linear-gradient(165deg,#fdf6e8,#f3e3c4);box-shadow:var(--shadow-lg)}
+.bookrow{gap:18px}
+.bookrow .bookcover{width:100%}
+/* 阅读器：沉浸不变，菜单浮动圆角导航 */
+.chrome.bottom{left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));
+  border-radius:28px;border-top:none;padding:8px 6px;background:rgba(255,253,248,.94);
+  box-shadow:0 16px 38px rgba(90,60,35,.25)}
+.menu button{border-radius:18px}
+.menu button:active{background:#f7ead2}
+.sheet{border-radius:30px 30px 0 0}
+#annoPop{left:12px;right:12px;bottom:12px;border-radius:28px}
+.styleRow button,.annoTools button{border:none;border-radius:16px;box-shadow:0 4px 12px rgba(120,85,45,.12)}
+.annoFoot button{border-radius:999px}
+.annoFoot .save{background:linear-gradient(180deg,#e0443e,var(--coral));box-shadow:0 10px 22px rgba(214,60,54,.32)}
+.note{border-radius:18px}
+.toast{background:#3d362c;border-radius:999px}
+</style>
 </head>
 <body>
 <div class="phone">
   <!-- 屏 1 立约 -->
   <section class="screen on" id="s1"><div class="pad">
     <div class="brand">桥 上 书</div>
-    <h2>建一座桥</h2>
-    <p class="desc">你选一本自己想看却还没看的书寄给朋友，朋友也寄一本给你。两边都到，桥才建起来。</p>
+    <div class="hero">
+      <h2>建一座桥</h2>
+      <p>你选一本自己想看却还没看的书寄给朋友，朋友也寄一本给你。两边都到，桥才建起来。</p>
+      <div class="stack"><i style="background:#e65c4d"></i><i style="background:#7d8c5c;width:88%"></i><i style="background:#4a7fb5;width:94%"></i></div>
+    </div>
+    <div class="shelf">
+      <div class="book"><div class="bookcover" style="background:linear-gradient(160deg,#8fae6b,#5d7a44)"><span class="ct">山茶<br>文具店</span></div><div class="bt">山茶文具店</div><div class="ba">小川糸</div></div>
+      <div class="book"><div class="bookcover" style="background:linear-gradient(160deg,#e65c4d,#b03a2e)"><span class="ct">夜晚的<br>潜水艇</span></div><div class="bt">夜晚的潜水艇</div><div class="ba">陈春成</div></div>
+    </div>
+    <div class="card">
     <div class="label">读完期限</div>
     <div class="chips" data-group><button class="chip">7 天</button><button class="chip on">14 天</button><button class="chip">21 天</button><button class="chip">30 天</button></div>
     <div class="label">厚度档</div>
@@ -208,6 +288,7 @@
     <div class="label">邀请链接</div>
     <div class="linkbox"><code>qiaoshangshu.whoismimi.xyz/b/8f3ka</code><button id="copy">复制</button></div>
     <p class="desc" style="font-size:13px;margin-top:10px">朋友打开链接填个昵称就能接桥，不用注册。</p>
+    </div>
     <button class="btn" id="to2">发出邀请，去选书</button>
   </div></section>
 
@@ -221,7 +302,12 @@
       <p class="desc" style="font-size:13px;margin-bottom:10px">支持 <b>PDF（含绘本、扫描版）</b>和 <b>EPUB</b>，单本上限 100MB。不支持 MOBI、AZW3 和加密 PDF。上传后会立即试打开，确认能看才允许封存。</p>
       <input type="file" id="bookfile" accept=".pdf,.epub,application/pdf,application/epub+zip" style="font-size:15px">
       <div id="fileStatus" style="margin-top:12px"></div>
-      <canvas id="coverPreview" class="hidden" style="width:150px;border-radius:6px;box-shadow:0 6px 18px rgba(60,50,30,.25);margin-top:6px"></canvas>
+      <div class="coverstage hidden" id="coverStage">
+        <div class="bookcover" id="stageCover" style="background:linear-gradient(160deg,#8fae6b,#5d7a44)"><span class="ct" id="stageTitle">山茶<br>文具店</span></div>
+        <div class="bt" id="stageBookTitle">山茶文具店</div>
+        <div class="ba" id="stageBookAuthor">小川糸</div>
+      </div>
+      <canvas id="coverPreview" class="hidden"></canvas>
       <div class="label">书名</div><input type="text" id="title" value="山茶文具店">
       <div class="label">作者 · 页数</div><input type="text" id="author" value="小川糸 · 304 页">
       <div class="label">书籍简介（自动识别，可改）</div>
@@ -238,8 +324,8 @@
       <span class="seal">已 封 存</span><div class="wax">寄</div>
       <p class="desc" id="envText">你的书已封存。<br>等朋友也选好，两封信同时拆开……</p>
       <div class="bookrow hidden" id="revealBooks">
-        <div class="book"><div class="cover" id="myCover" style="background:#7d8c5c">山茶<br>文具店</div><small>你寄出的<br>朋友来读</small></div>
-        <div class="book"><div class="cover" style="background:#b03a2e">夜晚的<br>潜水艇</div><small>朋友寄来的<br>你来读 · 14 天</small></div>
+        <div class="book"><div class="bookcover" id="myCover" style="background:linear-gradient(160deg,#8fae6b,#5d7a44)"><span class="ct">山茶<br>文具店</span></div><div class="bt" id="myBookTitle">山茶文具店</div><small>你寄出的 · 朋友来读</small></div>
+        <div class="book"><div class="bookcover" style="background:linear-gradient(160deg,#e65c4d,#b03a2e)"><span class="ct">夜晚的<br>潜水艇</span></div><div class="bt">夜晚的潜水艇</div><div class="ba">陈春成</div><small>朋友寄来的 · 你来读 · 14 天</small></div>
       </div>
       <button class="btn hidden" id="to3">开始阅读</button>
     </div>
@@ -399,7 +485,46 @@ function ensureLibs(){
   return libsReady;
 }
 /* 上传自动识别 + 立即试打开校验 */
-let bookValid=false;
+let bookValid=false,myCoverCanvas=null,myCoverUrl='';
+function paintCover(el){
+  el.querySelectorAll('img,canvas').forEach(n=>n.remove());
+  const ct=el.querySelector('.ct');if(ct)ct.style.display='';
+  if(myCoverCanvas){const cv=document.createElement('canvas');
+    cv.width=myCoverCanvas.width;cv.height=myCoverCanvas.height;
+    cv.getContext('2d').drawImage(myCoverCanvas,0,0);el.appendChild(cv);
+    if(ct)ct.style.display='none'}
+  else if(myCoverUrl){const img=document.createElement('img');img.src=myCoverUrl;img.alt='书封面';
+    el.appendChild(img);if(ct)ct.style.display='none'}
+}
+function showStageCover(){
+  $('#coverStage').classList.remove('hidden');
+  paintCover($('#stageCover'));
+  const t=($('#title').value||'未命名').trim(),a=($('#author').value||'').trim();
+  $('#stageTitle').textContent=t.slice(0,10);
+  $('#stageBookTitle').textContent=t;$('#stageBookAuthor').textContent=a;
+}
+async function extractEpubCover(zip){
+  try{
+    const c=await zip.file('META-INF/container.xml').async('text');
+    const opfPath=(c.match(/full-path="([^"]+)"/)||[])[1];if(!opfPath)return '';
+    const opf=await zip.file(opfPath).async('text');
+    const dir=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
+    let href='';
+    const meta=opf.match(/<meta[^>]+name="cover"[^>]+content="([^"]+)"/)||opf.match(/<meta[^>]+content="([^"]+)"[^>]+name="cover"/);
+    const items=[...opf.matchAll(/<item[^>]+>/g)].map(m=>m[0]);
+    const attr=(tag,k)=>(tag.match(new RegExp(k+'="([^"]+)"'))||[])[1]||'';
+    let item=items.find(t=>attr(t,'properties').includes('cover-image'));
+    if(!item&&meta)item=items.find(t=>attr(t,'id')===meta[1]);
+    if(!item)item=items.find(t=>/cover/i.test(attr(t,'id'))&&/image\//.test(attr(t,'media-type')));
+    if(item)href=attr(item,'href');
+    if(!href)return '';
+    const path=decodeURIComponent(dir+href).replace(/[^/]+\/\.\.\//g,'');
+    const file=zip.file(path)||zip.file(href);
+    if(!file)return '';
+    const blob=await file.async('blob');
+    return URL.createObjectURL(blob);
+  }catch(_){return ''}
+}
 function setFileStatus(html,ok){
   $('#fileStatus').innerHTML='<div style="border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.7;'+
     (ok===true?'background:#e8f0e2;color:#43552f':ok===false?'background:#f9e3de;color:#8e2f22':'background:#f0eadb;color:#6d5f47')+'">'+html+'</div>';
@@ -408,7 +533,7 @@ function setSealEnabled(on){bookValid=on;const b=$('#sealBtn');
   b.disabled=!on;b.style.opacity=on?1:.45;b.textContent=on?'封存这本书':'先上传一本能打开的书'}
 $('#bookfile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  importedFile=null;pdfDoc=null;setSealEnabled(false);$('#coverPreview').classList.add('hidden');
+  importedFile=null;pdfDoc=null;myCoverCanvas=null;myCoverUrl='';setSealEnabled(false);$('#coverStage').classList.add('hidden');
   if(!/\.(pdf|epub)$/i.test(f.name)){
     setFileStatus('✕ 不支持这个格式。只支持 PDF（含绘本、扫描版）和 EPUB，MOBI/AZW3 请先转换。',false);return}
   if(f.size>100*1024*1024){
@@ -423,10 +548,11 @@ $('#bookfile').onchange=async e=>{
       const pg=await doc.getPage(1),vp=pg.getViewport({scale:0.6});
       const cv=$('#coverPreview');cv.width=vp.width;cv.height=vp.height;
       await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-      cv.classList.remove('hidden');pdfDoc=doc;
+      myCoverCanvas=cv;pdfDoc=doc;
     }else{
       const zip=await JSZip.loadAsync(f);
       if(!zip.file('META-INF/container.xml'))throw new Error('不是有效的 EPUB 文件');
+      myCoverUrl=await extractEpubCover(zip);
       pages='若干';
     }
     const m=await extractMeta(f);
@@ -434,7 +560,7 @@ $('#bookfile').onchange=async e=>{
     if(m.author)$('#author').value=m.author+(typeof pages==='number'?' · '+pages+' 页':'');
     else if(typeof pages==='number')$('#author').value=pages+' 页';
     if(m.desc)$('#desc').value=m.desc;
-    importedFile=f;setSealEnabled(true);
+    importedFile=f;setSealEnabled(true);showStageCover();
     setFileStatus('✓ 已确认能正常打开 · 共 '+pages+' 页'+(m.found?' · 书名/作者/简介已自动识别，可修改':' · 未识别到书籍信息，请手填书名'),true);
   }catch(err){
     console.error(err);
@@ -442,7 +568,7 @@ $('#bookfile').onchange=async e=>{
     setFileStatus('✕ 这本书打不开，已拒绝上传。'+(encrypted?'它是加密 PDF，请先解除密码。':'文件可能已损坏，或不是标准 PDF/EPUB。')+'<br><span style="opacity:.75">'+(err.message||err)+'</span>',false);
   }
 };
-$('#sampleBtn').onclick=()=>{importedFile=null;setSealEnabled(true);
+$('#sampleBtn').onclick=()=>{importedFile=null;myCoverCanvas=null;myCoverUrl='';setSealEnabled(true);showStageCover();
   setFileStatus('已选择样例书《夜晚的潜水艇》体验流程。',true)};
 async function extractMeta(f){const m={};
   try{
@@ -464,11 +590,15 @@ async function extractMeta(f){const m={};
   }catch(_){}
   if(!m.title)m.title=f.name.replace(/\.(pdf|epub)$/i,'').replace(/[_-]+/g,' ');
   return m}
+['title','author'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  if(!$('#coverStage').classList.contains('hidden'))showStageCover()}));
 $('#sealBtn').onclick=()=>{$('#pickCard').classList.add('hidden');$('#env').classList.remove('hidden');
   setTimeout(()=>$('#envText').innerHTML='朋友也选好了。<br>两封信同时拆开——',1400);
   setTimeout(()=>{$('#env').classList.add('open');
     const myTitle=($('#title').value||'我的书').trim();
-    $('#myCover').innerHTML=myTitle.slice(0,8);
+    $('#myCover .ct').textContent=myTitle.slice(0,10);
+    $('#myBookTitle').textContent=myTitle;
+    paintCover($('#myCover'));
     $('#revealBooks').classList.remove('hidden');
     $('#to3').classList.remove('hidden');toast('拆封成功 · 桥建起来了')},2400)};
 $('#to3').onclick=async()=>{go(3);
