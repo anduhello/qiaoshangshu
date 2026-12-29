@@ -583,8 +583,19 @@ function renderSample(){
   let ch=sampleChapters[0];
   for(const c of sampleChapters)if(curPage>=c.page)ch=c;
   document.querySelector('#page .chapter').textContent=ch.title+(curPage>ch.page?' · 第 '+(curPage-ch.page+1)+' 页':'');
+  const pool=ch.paras.concat([
+    '她把这一页读得很慢，慢到能听见自己的呼吸。有些句子要停下来，才知道它在说什么。',
+    '窗外的光一点点挪，挪过桌面，挪过书脊，最后停在她划的那一行旁边。',
+    '她想起朋友说过的话，又想起自己没回的那条消息。书读到这里，话反而更难说了。',
+    '这一段她没有划线。不是不喜欢，是喜欢得不想留下痕迹，怕朋友看出来。',
+    '手机在口袋里震了一下，她没看。期限还没到，有些事可以等书先说。',
+    '她在页边写了一个很小的字，又用橡皮擦掉，只留下一个淡淡的印子。',
+    '读到这一页的时候，天色已经暗了。她打开台灯，继续往下读，像赴一个约。',
+    '这一章快结束的时候，她忽然明白朋友为什么选这本书——有些话，借别人的句子说最合适。',
+    '她把书合上，又打开。还有几天，够她把剩下的慢慢读完，也够她想好寄回时写什么。']);
+  const off=((curPage-ch.page)%3)*3;
   const paras=$$('#page > p');
-  paras.forEach((p,i)=>{p.innerHTML=[...(ch.paras[i]||'')].map(c=>'<span class="ch">'+c+'</span>').join('')});
+  paras.forEach((p,i)=>{p.innerHTML=[...(pool[(off+i)%pool.length]||'')].map(c=>'<span class="ch">'+c+'</span>').join('')});
   chars.length=0;$$('#page .ch').forEach(c=>chars.push(c));
   page.scrollTop=0;updatePageno();
 }
