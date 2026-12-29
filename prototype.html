@@ -473,7 +473,7 @@ $('#sealBtn').onclick=()=>{$('#pickCard').classList.add('hidden');$('#env').clas
     $('#to3').classList.remove('hidden');toast('拆封成功 · 桥建起来了')},2400)};
 $('#to3').onclick=async()=>{go(3);
   if($('#demoOwn').checked)await loadImportedBook();
-  else{document.querySelector('.chrome .ttl').textContent='《夜晚的潜水艇》· 朋友寄来的';
+  else{renderSample();document.querySelector('.chrome .ttl').textContent='《夜晚的潜水艇》· 朋友寄来的';
     toast('你读的是朋友寄来的书 · 你寄出的那本由朋友在读')}
   reader.classList.add('show-chrome');
   setTimeout(()=>toast('左右滑动或点按两侧翻页 · 点中央收起菜单'),400);
@@ -571,7 +571,23 @@ function drawRectMarks(){
 const reader=$('#reader'),page=$('#page');
 /* 正文拆字，供长按选区 */
 $$('#page p').forEach(p=>{p.innerHTML=[...p.textContent].map(c=>'<span class="ch">'+c+'</span>').join('')});
-const chars=$$('#page .ch');
+const chars=[];
+const sampleChapters=[
+ {title:'第 一 章 · 出发',page:1,paras:['她把书塞进行李箱的时候，天还没亮。','朋友在电话那头说，选一本你想看却一直没看的，别选你已经读烂的。她笑，说那正好，我有一本放了两年。','火车开动的时候，她把书封拍下来，又删掉了——说好了盲选，拆封之前谁也不许透露。']},
+ {title:'第 二 章 · 车站',page:38,paras:['车站的人很多，她抱着书站在柱子旁边，像抱着一个秘密。','广播念到她的车次，她忽然想，朋友此刻是不是也在某个站台上，抱着另一本书。','有些约定不用说出口，期限一到，书自然会回来。']},
+ {title:'第 三 章 · 雨',page:87,paras:['雨是从后半夜开始下的。她站在站台边上，看列车把一整片灯火推向远处，忽然想起那本书还压在行李箱的最底层，书脊朝着她，像一句没有说出口的话。','“你读到哪里了？”朋友在消息里问。她没有立刻回答，只是把车票夹进书页，夹在她停下的那一行旁边。有些进度不必汇报，有些话要留到寄回的那一天。','她想，等这本书回到朋友手里，朋友会先翻到这一页，看见她在页边留下的痕迹，然后笑出声来。那时候，雨应该已经停了。']},
+ {title:'第 四 章 · 桥',page:150,paras:['桥上风很大，书页被吹得哗哗响，她用手压住，读完了这一章。','她在页边写：读到这里的时候，我在桥上，你呢？','写完她又觉得好笑，朋友看到这句的时候，早就过了期限。']},
+ {title:'第 五 章 · 寄回',page:220,paras:['最后一天，她把书从头翻了一遍，自己划的线一条条都在。','寄回之前她在扉页写了一封信，写了又划，划了又写。','书寄出去的那一刻，她忽然有点舍不得——不是舍不得书，是舍不得读它的这十四天。']}
+];
+function renderSample(){
+  let ch=sampleChapters[0];
+  for(const c of sampleChapters)if(curPage>=c.page)ch=c;
+  document.querySelector('#page .chapter').textContent=ch.title+(curPage>ch.page?' · 第 '+(curPage-ch.page+1)+' 页':'');
+  const paras=$$('#page > p');
+  paras.forEach((p,i)=>{p.innerHTML=[...(ch.paras[i]||'')].map(c=>'<span class="ch">'+c+'</span>').join('')});
+  chars.length=0;$$('#page .ch').forEach(c=>chars.push(c));
+  page.scrollTop=0;updatePageno();
+}
 function turnPage(dir){
   if(bookKind==='pdf'&&pdfLandscape){
     if(dir>0&&pdfHalf===0){pdfHalf=1;renderPdfPage();return}
@@ -584,9 +600,7 @@ function turnPage(dir){
   setTimeout(async()=>{curPage=next;updatePageno();page.classList.remove(cls);
     if(bookKind==='pdf')await renderPdfPage();
     else if(bookKind==='epub')renderEpubChapter();
-    else{const odd=curPage%2===1;
-      document.querySelector('#page .chapter').textContent=odd?'第 三 章 · 雨':'第 三 章 · 雨（续）';
-      page.scrollTop=0}},anim==='none'?0:300);
+    else renderSample()},anim==='none'?0:300);
 }
 /* 长按选区 + 点按翻页/菜单 */
 let pressTimer=null,selecting=false,anchorIdx=-1,selRange=null,downPos=null,downTime=0;
@@ -751,7 +765,7 @@ async function openToc(){
     (it.page===curPage?'color:var(--accent);font-weight:600':'')+'"><span>'+it.title+'</span><span style="color:#a08b6d">'+it.page+'</span></div>').join('');
   openSheet('#tocSheet')}
 function jumpToPage(pg){closeSheets();curPage=Math.min(totalPages,Math.max(1,pg));pdfHalf=0;
-  if(bookKind==='pdf')renderPdfPage();else if(bookKind==='epub')renderEpubChapter();else updatePageno();
+  if(bookKind==='pdf')renderPdfPage();else if(bookKind==='epub')renderEpubChapter();else renderSample();
   page.scrollTop=0}
 $('#mToc').onclick=openToc;
 $('#mList').onclick=()=>{$('#listBody').innerHTML=annos.length?annos.map(a=>
